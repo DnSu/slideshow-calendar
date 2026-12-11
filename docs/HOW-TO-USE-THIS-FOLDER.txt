@@ -98,6 +98,9 @@ about 10 minutes.
   other name are ignored. Nothing in them shows.
   Examples that will NOT work: "December", "2026-13-01",
   "2026-12-31 2026-12-01" (ends before it starts), "12-25".
+- A folder whose name starts with an underscore, like "_Drafts" or
+  "_Old", is skipped quietly, with no warning. Use these for drafts
+  and archives. It works at any level, and everything inside is skipped.
 - Only one level of folders (two inside "Holidays"). A folder inside
   a date folder is ignored.
 - Pictures show in name order: holiday pictures first (see

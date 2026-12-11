@@ -109,9 +109,14 @@ async function getText(url: string): Promise<string> {
   return res.text();
 }
 
-/** List one folder level. Throws on network/HTTP failure. */
+/** Folders whose names start with "_" are for people (drafts, archives): skipped silently, at any depth. */
+export function dropHiddenFolders(listing: DriveListing): DriveListing {
+  return { ...listing, entries: listing.entries.filter((e) => !(e.isFolder && e.name.startsWith("_"))) };
+}
+
+/** List one folder level, without "_" folders. Throws on network/HTTP failure. */
 export async function listFolder(folderId: string): Promise<DriveListing> {
-  return parseFolderListing(await getText(folderListingUrl(folderId)));
+  return dropHiddenFolders(parseFolderListing(await getText(folderListingUrl(folderId))));
 }
 
 const MAX_DOWNLOAD_CHARS = 64 * 1024;

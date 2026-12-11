@@ -9,6 +9,7 @@ import {
   fileVersion,
   isImageEntry,
   parseFolderListing,
+  dropHiddenFolders,
 } from "@/lib/drive";
 import { readFileSync } from "node:fs";
 
@@ -63,6 +64,18 @@ describe("drive requests", () => {
     await expect(downloadText("fakeFile")).resolves.toBe('{"a":1}');
     vi.stubGlobal("fetch", respond("x".repeat(64 * 1024 + 1)));
     await expect(downloadText("fakeFile")).rejects.toThrow("larger than");
+  });
+});
+
+describe("dropHiddenFolders", () => {
+  it("drops folders starting with an underscore, keeps files and other folders", () => {
+    const e = (name: string, isFolder: boolean) => ({ id: name, name, mime: "", isFolder });
+    const out = dropHiddenFolders({
+      recognized: true,
+      entries: [e("_Drafts", true), e("_note.jpg", false), e("2026-12", true), e("a_b", true)],
+    });
+    expect(out.entries.map((x) => x.name)).toEqual(["_note.jpg", "2026-12", "a_b"]);
+    expect(out.recognized).toBe(true);
   });
 });
 
